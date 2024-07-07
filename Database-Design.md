@@ -1,137 +1,58 @@
-Entity-Relationship Diagram Description
-Entities and Relationships
-USERS
+Order Placement Process for E-commerce Application
+Overview
+The order placement process in our e-commerce application involves several steps, including browsing products, adding items to the cart, checkout, payment processing with Stripe, and sending a confirmation email to the user. This document outlines each step and the interactions between different components of the system.
 
-Attributes: user_id (PK), username, password, email, phone, created_at, updated_at
-Relationships:
-One-to-Many with USER_ADDRESS
-One-to-Many with ORDERS
-One-to-Many with REVIEWS
-One-to-Many with WISHLISTS
-One-to-Many with CARTS
-One-to-Many with NOTIFICATIONS
-USER_ADDRESS
+Sequence of Actions
+User Interaction
 
-Attributes: address_id (PK), user_id (FK), address_line1, address_line2, city, state, zipcode, country, created_at, updated_at
-Relationships:
-Many-to-One with USERS
-One-to-Many with ORDERS (as shipping_address and billing_address)
-CATEGORIES
+**Step 1: Browsing Products**
+The user interacts with the web application to browse available products.
+Interaction: User selects products to view details and pricing.
+System Response: The web application fetches product information from the database and displays it to the user.
+Adding Products to Cart
 
-Attributes: category_id (PK), category_name, parent_category_id (FK), created_at, updated_at
-Relationships:
-One-to-Many with PRODUCTS
-PRODUCTS
+**Step 2: Adding Product to Cart**
+After selecting desired products, the user adds them to the shopping cart.
+Interaction: User clicks on "Add to Cart" button for selected products.
+System Response: The web application saves the selected products and quantities in the database under the user's session.
+Checkout Process
 
-Attributes: product_id (PK), category_id (FK), name, description, price, stock_quantity, created_at, updated_at
-Relationships:
-Many-to-One with CATEGORIES
-One-to-Many with PRODUCT_IMAGES
-One-to-Many with ORDER_ITEMS
-One-to-Many with REVIEWS
-One-to-Many with WISHLIST_ITEMS
-One-to-Many with CART_ITEMS
-One-to-One with INVENTORY
-PRODUCT_IMAGES
+**Step 3: Initiating Checkout**
+Once ready to proceed, the user initiates the checkout process.
+Interaction: User navigates to the checkout page and confirms the order.
+System Response: The web application saves the order details in the database, including user information, product details, and order status.
+Payment Processing
 
-Attributes: image_id (PK), product_id (FK), image_url, created_at, updated_at
-Relationships:
-Many-to-One with PRODUCTS
-ORDERS
+**Step 4: Processing Payment with Stripe**
+Upon confirming the order, the web application integrates with Stripe for payment processing.
+Interaction: Web application sends payment details securely to Stripe for processing.
+System Response: Stripe processes the payment and sends a confirmation to the web application.
+Order Confirmation
 
-Attributes: order_id (PK), user_id (FK), order_date, shipping_address_id (FK), billing_address_id (FK), status, total_amount, created_at, updated_at
-Relationships:
-Many-to-One with USERS
-Many-to-One with USER_ADDRESS (as shipping_address and billing_address)
-One-to-Many with ORDER_ITEMS
-One-to-Many with PAYMENTS
-One-to-One with SHIPMENTS
-ORDER_ITEMS
+**Step 5: Updating Order Status**
+After successful payment, the web application updates the order status in the database.
+Interaction: Web application receives confirmation of payment from Stripe.
+System Response: The order status is updated to "paid" or equivalent, reflecting successful payment processing.
+Sending Confirmation Email
 
-Attributes: order_item_id (PK), order_id (FK), product_id (FK), quantity, price, created_at, updated_at
-Relationships:
-Many-to-One with ORDERS
-Many-to-One with PRODUCTS
-PAYMENTS
+**Step 6: Sending Order Confirmation Email**
+Post-payment, the web application triggers an email notification to the user confirming the order.
+Interaction: Web application invokes the email service with order details.
+System Response: Email service sends a confirmation email to the user's registered email address.
+User Notification
 
-Attributes: payment_id (PK), order_id (FK), payment_method, payment_date, amount, status, created_at, updated_at
-Relationships:
-Many-to-One with ORDERS
-REVIEWS
+**Step 7: Displaying Confirmation to User**
+The web application displays an on-screen confirmation message to the user.
+Interaction: User receives on-screen notification of order completion.
+System Response: User is informed that the order has been successfully placed and confirmed.
+System Components
+User: Initiates actions by browsing products, adding to cart, and confirming orders.
+Web Application: Handles user interactions, communicates with the database for data storage, integrates with Stripe for payment processing, and triggers email notifications.
+Database: Stores product information, user details, cart items, order details, and payment status.
+Stripe: Payment gateway that securely processes payment transactions.
+Email Service: Sends order confirmation emails to users.
 
-Attributes: review_id (PK), user_id (FK), product_id (FK), rating, comment, created_at, updated_at
-Relationships:
-Many-to-One with USERS
-Many-to-One with PRODUCTS
-INVENTORY
+By following this process, our application ensures a seamless user experience from product selection to order confirmation, leveraging secure payment processing and reliable communication of order details to users.
 
-Attributes: inventory_id (PK), product_id (FK), stock_quantity, reorder_level, created_at, updated_at
-Relationships:
-One-to-One with PRODUCTS
-SHIPMENTS
-
-Attributes: shipment_id (PK), order_id (FK), shipment_date, tracking_number, carrier, status, created_at, updated_at
-Relationships:
-One-to-One with ORDERS
-WISHLISTS
-
-Attributes: wishlist_id (PK), user_id (FK), created_at, updated_at
-Relationships:
-Many-to-One with USERS
-One-to-Many with WISHLIST_ITEMS
-WISHLIST_ITEMS
-
-Attributes: wishlist_item_id (PK), wishlist_id (FK), product_id (FK), created_at, updated_at
-Relationships:
-Many-to-One with WISHLISTS
-Many-to-One with PRODUCTS
-CARTS
-
-Attributes: cart_id (PK), user_id (FK), created_at, updated_at
-Relationships:
-Many-to-One with USERS
-One-to-Many with CART_ITEMS
-CART_ITEMS
-
-Attributes: cart_item_id (PK), cart_id (FK), product_id (FK), quantity, created_at, updated_at
-Relationships:
-Many-to-One with CARTS
-Many-to-One with PRODUCTS
-NOTIFICATIONS
-
-Attributes: notification_id (PK), user_id (FK), message, status, created_at, updated_at
-Relationships:
-Many-to-One with USERS
-Data Flow in the E-commerce System
-User Registration and Authentication:
-
-Users register on the platform providing their details which are stored in the USERS table.
-Upon login, user credentials are verified against the stored data.
-Profile and Address Management:
-
-Users can update their profile and add multiple addresses, which are stored in the USER_ADDRESS table and linked to the USERS table.
-Product Browsing and Categories:
-
-Users browse products which are organized into categories stored in the CATEGORIES table.
-Products and their details are stored in the PRODUCTS table, and each product can have multiple images stored in the PRODUCT_IMAGES table.
-Adding to Cart and Wishlist:
-
-Users can add products to their cart (CARTS and CART_ITEMS tables) and to their wishlist (WISHLISTS and WISHLIST_ITEMS tables).
-Order Placement and Payment:
-
-When a user places an order, an entry is created in the ORDERS table.
-The order items are stored in the ORDER_ITEMS table, linked to the specific order and products.
-Payment details are recorded in the PAYMENTS table linked to the specific order.
-Shipping and Inventory Management:
-
-Shipment details for an order are stored in the SHIPMENTS table.
-Inventory levels for products are managed in the INVENTORY table.
-Review and Ratings:
-
-Users can leave reviews and ratings for products they have purchased, which are stored in the REVIEWS table.
-Notifications:
-
-Users receive notifications related to their activities (orders, shipments, etc.), stored in the NOTIFICATIONS table.
-This structure ensures that all aspects of the e-commerce process, from user interaction to order fulfillment, are systematically managed and recorded, providing a comprehensive view of operations. 
-
-[Database Design Mermaid Chart](https://www.imghippo.com/i/mLv5A1718356672.jpg)
+[Database Design Mermaid Chart] 
+https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=https%3A%2F%2Fapp.diagrams.net%2F%23G1uTgR9ZC5awOlpKUTGrPoBEr6br57JPqB%23%257B%2522pageId%2522%253A%2522mX2WoNC5qXU7MDJ0dKaP%2522%257D&layers=1&nav=1&title=Sequence%20diagram%20for%20Data%20flow%20in%20Ecommerce%20Application.png#R%3Cmxfile%3E%3Cdiagram%20name%3D%22Page-1%22%20id%3D%22mX2WoNC5qXU7MDJ0dKaP%22%3E7Vtdc%2BI2FP01PHbGtvzFI5hkt512mlma2dm%2BdIR9ARVheWUZQn99JZCxjfLRZgeHBL0k1vGVLOuec3UlmQFK1g%2BfOC6Wv7EM6MBzsocBmgw8z%2FWGvvynkN0BCXx0ABacZNqoAabkH9Cgo9GKZFB2DAVjVJCiC6YszyEVHQxzzrZdszmj3acWeAEGME0xNdGvJBPLAxoHToN%2FBrJY1k92HX1njWtjDZRLnLFtC0I3A5RwxsThav2QAFWDV4%2FLod7tE3ePHeOQi%2F9SYZeHv3Di%2FgnO6q9vYfb35v578pNuZYNppV%2F4vgSuOyx29SjIvhfqslrTX8kcKMllaVwAJ2sQ0h5NqIbvGmy8XRIB0wKnqupW8kNi0k8CSztVx5XljLPiD8wXoN7B2RtQiouSzPbPVgiHtOIl2cAXKA%2F8UCirhHpecvS7AgvGhURKweUzFAi4FFso5eU4h%2B1NJn1bv1U0Hnjh90oN%2FxiON47QAI1a9%2BmMtWo3Rl5yYvREAxvggkhWPVFVvuAGsk5dp2PAWZVnhkU0kVd6TMJAXlM8AzrG6Wqxr5AwytRA52zvrzmhtIYGHrod3QRJpFoQnK2gdce5jcexansuvdXCXR%2BFvtfqzsGHJhNrWsm3hocWpJn5CZjkCN9JE323FsmuW9w2knNryS3bcnN8HV%2Bw1vni2HQjBXmh1fA%2FlOEZyvgKs1FRWG1YbfSsjRhdmjiQIY4JFniGS7DysPLoVx5BeCKP%2BM3l4RvyuFljQqfANyS1ErES6Vki0alE3n4GCQyJTAUnhRWHFUfP4hhenjhCQxxjtZMhve%2FccZZVqSgNndRuHlGyyCU0Y0KwdYdgkpNdMtXEQZMjSY6E0ALojDbk2UjtqajmKUtXL7rdcO8o9hx3dOLeDOa4ouI5d5as4ik8M2T13lCt5xeWdWpQniUHB4qFFH6nF485el9VjgretQwKJmNA2Wr5TgGtlB4FHc65XnRCmkOLDYWOXXs9qyKDVbcg0qUl1UtkeZFU6CJIFThRl1TR8Pykig1SfQFR8fytWZXhctkp3GEhUwP1ONUbdNnEQ%2B8qmgXuye4dcs9PvKFBvAkpC7rvuGXe2UOeexHM81DcZZ7eKjsr82q2t6g3yrKGdvsjKvknwVzYGfUjpWlIl89LL%2FNMboo3cCSU87OAteXVR8rUUNxD%2Bu%2BaJ1oJy%2BeESzI5B4bZ2fKq8jQf9bBAcM2zomQJ6YpVdnL8UJOjP%2Bwh63fNoxU9Of7Os0c%2BXLlyRr3vabH%2BVuy8jDJPIuy0eNXTYjDsI8s39%2Fjl8jGFslQLSbxbq0G30exV0Sy4CFpFJ9Es9PtI8s1N%2FiaavSWt3ndAC95VQItOAlo47CPPN08C7osMi1Zu1hDQmQosKnve9KHStSjoYwFg7vs3Aa4mnI1vV5WwxU4P6wTP3PWfSo%2B2opvmoXxxpo4%2F95%2F82Qj3ugjnXwTRwpMIFwc9rAyOXzA9FuE0qZypzeNeQz%2F%2FXcW58CTODZ0eVhCeeUzQHKw%2FHuosDa%2FqkH0Y%2FNByQhabHz0ezJufjqKbfwE%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E
